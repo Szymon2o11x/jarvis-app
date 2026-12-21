@@ -5,20 +5,27 @@ from dotenv import load_dotenv
 
 import os
 import asyncio
+import logging
+import sys
 
 import config
 import database
-import logging
-import sys
+
+
+# =====================================
+# LOGOWANIE
+# =====================================
 
 logging.basicConfig(
     level=logging.INFO,
     stream=sys.stdout,
     format="%(asctime)s | %(levelname)s | %(message)s"
 )
+
 discord.utils.setup_logging(level=logging.INFO)
 
 print("[JARVIS] Uruchamianie...", flush=True)
+
 
 # =====================================
 # KONFIGURACJA
@@ -45,13 +52,11 @@ class JarvisBot(commands.Bot):
             command_prefix=config.PREFIX,
             intents=intents,
 
-            # Instalacja serwerowa i użytkownika
             allowed_installs=discord.app_commands.AppInstallationType(
                 guild=True,
                 user=True
             ),
 
-            # Dozwolone konteksty komend
             allowed_contexts=discord.app_commands.AppCommandContext(
                 guild=True,
                 dm_channel=True,
@@ -64,6 +69,7 @@ class JarvisBot(commands.Bot):
         self.console_task = None
 
     async def setup_hook(self):
+
         database.create_tables()
 
         print("----------------------------------")
@@ -96,6 +102,7 @@ class JarvisBot(commands.Bot):
         print("----------------------------------")
 
     async def close(self):
+
         if (
             self.console_task
             and not self.console_task.done()
@@ -128,81 +135,92 @@ async def console_loop():
     print("====================================")
 
     while not bot.is_closed():
+
         try:
-            line = await asyncio.to_thread(input, "J.A.R.V.I.S. > ")
-            line = line.strip()
+            line = await asyncio.to_thread(
+                input,
+                "J.A.R.V.I.S. > "
+            )
 
-            if not line:
-                continue
-
-            if line.lower() == "exit":
-                print("Zamykanie J.A.R.V.I.S., sir.")
-                await bot.close()
-                break
-
-            elif line.lower() == "help":
-                print("help | status | ping | servers | exit")
-                print("Wysyłanie: ID_KANAŁU | wiadomość")
-                continue
-
-            elif line.lower() == "status":
-                print("J.A.R.V.I.S. jest online, sir.")
-                continue
-
-            elif line.lower() == "ping":
-                print(f"Opóźnienie: {round(bot.latency * 1000)} ms")
-                continue
-
-            elif line.lower() == "servers":
-                print(f"Serwery: {len(bot.guilds)}")
-                continue
-
-            if "|" not in line:
-                print("[BŁĄD] Nieprawidłowy format.")
-                continue
-
-            channel_id, message = line.split("|", 1)
-
-            try:
-                channel_id = int(channel_id.strip())
-            except ValueError:
-                print("[BŁĄD] Nieprawidłowe ID kanału.")
-                continue
-
-            message = message.strip()
-
-            if not message:
-                print("[BŁĄD] Wiadomość jest pusta.")
-                continue
-
-            if len(message) > 2000:
-                print("[BŁĄD] Wiadomość przekracza limit Discorda.")
-                continue
-
-            try:
-                channel = await bot.fetch_channel(channel_id)
-
-                if not isinstance(channel, discord.abc.Messageable):
-                    print("[BŁĄD] Nie można wysyłać na ten kanał.")
-                    continue
-
-                await channel.send(message)
-                print("[OK] Wiadomość wysłana, sir.")
-
-            except discord.NotFound:
-                print("[BŁĄD] Nie znaleziono kanału.")
-
-            except discord.Forbidden:
-                print("[BŁĄD] Brak dostępu do kanału.")
-
-            except discord.HTTPException as error:
-                print(f"[BŁĄD Discord] {error}")
+        except EOFError:
+            print("[INFO] Brak wejścia konsoli. Wyłączam konsolę.")
+            break
 
         except asyncio.CancelledError:
             break
 
         except Exception as error:
             print(f"[BŁĄD KONSOLI] {error}")
+            break
+
+        line = line.strip()
+
+        if not line:
+            continue
+
+        if line.lower() == "exit":
+            print("Zamykanie J.A.R.V.I.S., sir.")
+            await bot.close()
+            break
+
+        elif line.lower() == "help":
+            print("help | status | ping | servers | exit")
+            print("Wysyłanie: ID_KANAŁU | wiadomość")
+            continue
+
+        elif line.lower() == "status":
+            print("J.A.R.V.I.S. jest online, sir.")
+            continue
+
+        elif line.lower() == "ping":
+            print(f"Opóźnienie: {round(bot.latency * 1000)} ms")
+            continue
+
+        elif line.lower() == "servers":
+            print(f"Serwery: {len(bot.guilds)}")
+            continue
+
+        if "|" not in line:
+            print("[BŁĄD] Nieprawidłowy format.")
+            continue
+
+        channel_id, message = line.split("|", 1)
+
+        try:
+            channel_id = int(channel_id.strip())
+        except ValueError:
+            print("[BŁĄD] Nieprawidłowe ID kanału.")
+            continue
+
+        message = message.strip()
+
+        if not message:
+            print("[BŁĄD] Wiadomość jest pusta.")
+            continue
+
+        if len(message) > 2000:
+            print("[BŁĄD] Wiadomość przekracza limit Discorda.")
+            continue
+
+        try:
+            channel = await bot.fetch_channel(channel_id)
+
+            if not isinstance(channel, discord.abc.Messageable):
+                print("[BŁĄD] Nie można wysyłać na ten kanał.")
+                continue
+
+            await channel.send(message)
+
+            print("[OK] Wiadomość wysłana, sir.")
+
+        except discord.NotFound:
+            print("[BŁĄD] Nie znaleziono kanału.")
+
+        except discord.Forbidden:
+            print("[BŁĄD] Brak dostępu do kanału.")
+
+        except discord.HTTPException as error:
+            print(f"[BŁĄD Discord] {error}")
 
 
 # =====================================
@@ -219,8 +237,11 @@ async def on_ready():
     print("J.A.R.V.I.S. jest online!")
     print("----------------------------------")
 
-    if bot.console_task is None or bot.console_task.done():
-        bot.console_task = asyncio.create_task(console_loop())
+    # Konsola działa tylko w lokalnym terminalu
+    if sys.stdin.isatty():
+
+        if bot.console_task is None or bot.console_task.done():
+            bot.console_task = asyncio.create_task(console_loop())
 
 
 # =====================================
@@ -229,7 +250,7 @@ async def on_ready():
 
 if not TOKEN:
     raise RuntimeError(
-        "Nie znaleziono DISCORD_TOKEN w pliku .env!"
+        "Nie znaleziono DISCORD_TOKEN!"
     )
 
 bot.run(TOKEN)
