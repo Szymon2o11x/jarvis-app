@@ -22,7 +22,7 @@ class Fun(commands.Cog):
     @app_commands.allowed_installs(guilds=True, users=True)
     async def coinflip(self, interaction: discord.Interaction):
         result = random.choice(["🪙 Orzeł!", "🪙 Reszka!"])
-        await interaction.response.send_message(result, ephemeral=False)
+        await interaction.response.send_message(result)
 
     # =====================================
     # KOSTKA
@@ -32,16 +32,10 @@ class Fun(commands.Cog):
     @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
     @app_commands.allowed_installs(guilds=True, users=True)
     @app_commands.describe(sides="Liczba ścian kostki.")
-    async def dice(
-        self,
-        interaction: discord.Interaction,
-        sides: app_commands.Range[int, 2, 100] = 6
-    ):
+    async def dice(self, interaction: discord.Interaction, sides: app_commands.Range[int, 2, 100] = 6):
         result = random.randint(1, sides)
-
         await interaction.response.send_message(
-            f"🎲 Wypadło **{result}** (kostka {sides}-ścienna).",
-            ephemeral=False
+            f"🎲 Wypadło **{result}** (kostka {sides}-ścienna)."
         )
 
     # =====================================
@@ -71,7 +65,7 @@ class Fun(commands.Cog):
             f"**Odpowiedź:** {random.choice(answers)}"
         )
 
-        await interaction.response.send_message(embed=embed, ephemeral=False)
+        await interaction.response.send_message(embed=embed)
 
     # =====================================
     # WYBIERANIE
@@ -91,14 +85,12 @@ class Fun(commands.Cog):
 
         if len(choices) < 2:
             await interaction.response.send_message(
-                "❌ Podaj przynajmniej dwie opcje.",
-                ephemeral=False
+                "❌ Podaj przynajmniej dwie opcje."
             )
             return
 
         await interaction.response.send_message(
-            f"🎯 Wybrałem: **{random.choice(choices)}**",
-            ephemeral=False
+            f"🎯 Wybrałem: **{random.choice(choices)}**"
         )
 
     # =====================================
@@ -116,7 +108,7 @@ class Fun(commands.Cog):
         else:
             message = f"🤗 **{interaction.user.mention}** przytula **{user.mention}**!"
 
-        await interaction.response.send_message(message, ephemeral=False)
+        await interaction.response.send_message(message)
 
     # =====================================
     # DOPASOWANIE
@@ -125,16 +117,8 @@ class Fun(commands.Cog):
     @app_commands.command(name="ship", description="Sprawdź dopasowanie dwóch osób.")
     @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
     @app_commands.allowed_installs(guilds=True, users=True)
-    @app_commands.describe(
-        user1="Pierwsza osoba.",
-        user2="Druga osoba."
-    )
-    async def ship(
-        self,
-        interaction: discord.Interaction,
-        user1: discord.User,
-        user2: discord.User
-    ):
+    @app_commands.describe(user1="Pierwsza osoba.", user2="Druga osoba.")
+    async def ship(self, interaction: discord.Interaction, user1: discord.User, user2: discord.User):
 
         percentage = random.randint(0, 100)
 
@@ -153,7 +137,7 @@ class Fun(commands.Cog):
             f"**Dopasowanie: {percentage}%**\n{result}"
         )
 
-        await interaction.response.send_message(embed=embed, ephemeral=False)
+        await interaction.response.send_message(embed=embed)
 
     # =====================================
     # AVATAR
@@ -163,18 +147,14 @@ class Fun(commands.Cog):
     @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
     @app_commands.allowed_installs(guilds=True, users=True)
     @app_commands.describe(user="Użytkownik.")
-    async def avatar(
-        self,
-        interaction: discord.Interaction,
-        user: discord.User = None
-    ):
+    async def avatar(self, interaction: discord.Interaction, user: discord.User = None):
 
         target = user or interaction.user
 
         embed = create_embed(f"🖼️ Avatar — {target.display_name}")
         embed.set_image(url=target.display_avatar.url)
 
-        await interaction.response.send_message(embed=embed, ephemeral=False)
+        await interaction.response.send_message(embed=embed)
 
     # =====================================
     # INFORMACJE O UŻYTKOWNIKU
@@ -184,25 +164,14 @@ class Fun(commands.Cog):
     @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
     @app_commands.allowed_installs(guilds=True, users=True)
     @app_commands.describe(user="Użytkownik.")
-    async def userinfo(
-        self,
-        interaction: discord.Interaction,
-        user: discord.User = None
-    ):
+    async def userinfo(self, interaction: discord.Interaction, user: discord.User = None):
 
         target = user or interaction.user
 
-        embed = create_embed(
-            f"👤 Informacje o {target.display_name}"
-        )
-
+        embed = create_embed(f"👤 Informacje o {target.display_name}")
         embed.set_thumbnail(url=target.display_avatar.url)
 
-        embed.add_field(
-            name="🆔 ID",
-            value=str(target.id),
-            inline=False
-        )
+        embed.add_field(name="🆔 ID", value=str(target.id), inline=False)
 
         embed.add_field(
             name="📅 Utworzenie konta",
@@ -210,66 +179,52 @@ class Fun(commands.Cog):
             inline=True
         )
 
-        member = None
-
-        if interaction.guild is not None:
-            member = interaction.guild.get_member(target.id)
+        member = interaction.guild.get_member(target.id) if interaction.guild else None
 
         if member is not None:
 
-            joined = (
-                discord.utils.format_dt(member.joined_at, style="D")
-                if member.joined_at else "Nieznane"
-            )
+            joined = discord.utils.format_dt(member.joined_at, style="D") if member.joined_at else "Nieznane"
 
             roles = [
                 role for role in member.roles
                 if role.id != interaction.guild.id
             ]
 
-            roles.sort(
-                key=lambda role: role.position,
-                reverse=True
-            )
+            roles.sort(key=lambda role: role.position, reverse=True)
 
             highest_role = roles[0].mention if roles else "@everyone"
 
-            embed.add_field(
-                name="📥 Dołączenie do serwera",
-                value=joined,
-                inline=True
-            )
-
-            embed.add_field(
-                name="🎭 Najwyższa rola",
-                value=highest_role,
-                inline=False
-            )
+            embed.add_field(name="📥 Dołączenie do serwera", value=joined, inline=True)
+            embed.add_field(name="🎭 Najwyższa rola", value=highest_role, inline=False)
 
         else:
+            embed.add_field(name="📥 Dołączenie do serwera", value="Brak danych serwera.", inline=True)
+            embed.add_field(name="🎭 Najwyższa rola", value="Brak danych serwera.", inline=False)
 
-            embed.add_field(
-                name="📥 Dołączenie do serwera",
-                value="Brak danych serwera.",
-                inline=True
-            )
+        embed.add_field(name="🤖 Bot", value="Tak" if target.bot else "Nie", inline=True)
 
-            embed.add_field(
-                name="🎭 Najwyższa rola",
-                value="Brak danych serwera.",
-                inline=False
-            )
+        await interaction.response.send_message(embed=embed)
 
-        embed.add_field(
-            name="🤖 Bot",
-            value="Tak" if target.bot else "Nie",
-            inline=True
+    # =====================================
+    # WHO IS THE DADDY?
+    # =====================================
+
+    @app_commands.command(
+        name="who-is-the-daddy",
+        description="Sprawdź, kto jest prawdziwym daddy. 👑"
+    )
+    @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
+    @app_commands.allowed_installs(guilds=True, users=True)
+    async def who_is_the_daddy(self, interaction: discord.Interaction):
+
+        embed = create_embed(
+            "👑 WHO'S THE DADDY?",
+            f"**{interaction.user.mention} is the daddy!**\n\n"
+            "😎 Aura +1000\n"
+            "👑 Status: THE DADDY"
         )
 
-        await interaction.response.send_message(
-            embed=embed,
-            ephemeral=False
-        )
+        await interaction.response.send_message(embed=embed)
 
 
 async def setup(bot):
