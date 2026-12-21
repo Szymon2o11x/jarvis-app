@@ -8,8 +8,15 @@ from discord.ext import commands
 from discord import app_commands
 
 
+# ==========================================
+# KONFIGURACJA
+# ==========================================
+
+OWNER_ID = 964552443910303815
+
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 MODEL = "openai/gpt-oss-120b"
+
 
 SYSTEM_PROMPT = """
 Jesteś J.A.R.V.I.S. — inteligentnym asystentem na Discordzie.
@@ -36,14 +43,52 @@ class AI(commands.Cog):
         self.conversations = {}
         self.cooldowns = {}
 
+    # ==========================================
+    # SPRAWDZANIE DOSTĘPU
+    # ==========================================
+
+    async def check_ai_access(self, interaction: discord.Interaction):
+
+        if interaction.user.id != OWNER_ID:
+
+            embed = discord.Embed(
+                title="🔒 BRAK DOSTĘPU DO AI",
+                description=(
+                    "Nie masz uprawnień do korzystania z AI J.A.R.V.I.S.\n\n"
+                    "🤖 Dostęp jest prywatny."
+                ),
+                color=discord.Color.red()
+            )
+
+            await interaction.response.send_message(
+                embed=embed,
+                ephemeral=True
+            )
+
+            return False
+
+        return True
+
+    # ==========================================
+    # ID ROZMOWY
+    # ==========================================
+
     def get_conversation_id(self, interaction):
+
         location_id = interaction.guild_id or interaction.channel_id
+
         return (location_id, interaction.user.id)
 
+    # ==========================================
+    # DZIELENIE WIADOMOŚCI
+    # ==========================================
+
     def split_message(self, message, limit=1900):
+
         chunks = []
 
         while len(message) > limit:
+
             split_at = message.rfind("\n", 0, limit)
 
             if split_at < 500:
@@ -53,12 +98,17 @@ class AI(commands.Cog):
                 split_at = limit
 
             chunks.append(message[:split_at])
+
             message = message[split_at:].lstrip()
 
         if message:
             chunks.append(message)
 
         return chunks
+
+    # ==========================================
+    # ZAPYTAJ AI
+    # ==========================================
 
     @app_commands.command(
         name="zapytaj",
@@ -81,32 +131,45 @@ class AI(commands.Cog):
         interaction: discord.Interaction,
         pytanie: str
     ):
+
+        # BLOKADA DLA WSZYSTKICH POZA WŁAŚCICIELEM
+
+        if not await self.check_ai_access(interaction):
+            return
+
         if len(pytanie) > 1500:
+
             await interaction.response.send_message(
                 "❌ Twoje pytanie jest za długie. Maksymalnie 1500 znaków.",
                 ephemeral=True
             )
+
             return
 
         api_key = os.getenv("GROQ_API_KEY")
 
         if not api_key:
+
             await interaction.response.send_message(
-                "❌ Brakuje klucza GROQ_API_KEY w pliku .env.",
+                "❌ Brakuje klucza GROQ_API_KEY.",
                 ephemeral=True
             )
+
             return
 
         conversation_id = self.get_conversation_id(interaction)
 
         current_time = time.monotonic()
+
         last_used = self.cooldowns.get(conversation_id, 0)
 
         if current_time - last_used < 5:
+
             await interaction.response.send_message(
                 "⏳ Proszę chwilę poczekać przed kolejnym pytaniem.",
                 ephemeral=True
             )
+
             return
 
         self.cooldowns[conversation_id] = current_time
@@ -120,6 +183,7 @@ class AI(commands.Cog):
         ]
 
         messages.extend(history[-12:])
+
         messages.append({
             "role": "user",
             "content": pytanie
@@ -139,7 +203,9 @@ class AI(commands.Cog):
         timeout = aiohttp.ClientTimeout(total=60)
 
         try:
+
             async with aiohttp.ClientSession(timeout=timeout) as session:
+
                 async with session.post(
                     GROQ_URL,
                     headers=headers,
@@ -147,6 +213,7 @@ class AI(commands.Cog):
                 ) as response:
 
                     if response.status != 200:
+
                         error_data = await response.json(
                             content_type=None
                         )
@@ -175,6 +242,7 @@ class AI(commands.Cog):
                             f"❌ {error_message}",
                             ephemeral=False
                         )
+
                         return
 
                     data = await response.json()
@@ -201,6 +269,7 @@ class AI(commands.Cog):
             )
 
             for chunk in chunks[1:]:
+
                 await interaction.followup.send(
                     chunk,
                     ephemeral=False,
@@ -208,6 +277,7 @@ class AI(commands.Cog):
                 )
 
         except aiohttp.ClientError as error:
+
             print(f"[AI NETWORK ERROR] {error}")
 
             await interaction.followup.send(
@@ -215,19 +285,25 @@ class AI(commands.Cog):
                 ephemeral=False
             )
 
-        except TimeoutError:
+        except (TimeoutError, asyncio.TimeoutError):
+
             await interaction.followup.send(
                 "⏳ AI odpowiada zbyt długo. Spróbuj ponownie.",
                 ephemeral=False
             )
 
         except (KeyError, IndexError, TypeError, ValueError) as error:
+
             print(f"[AI RESPONSE ERROR] {error}")
 
             await interaction.followup.send(
                 "❌ Nie udało się odczytać odpowiedzi AI.",
                 ephemeral=False
             )
+
+    # ==========================================
+    # WYCZYŚĆ ROZMOWĘ
+    # ==========================================
 
     @app_commands.command(
         name="wyczysc-rozmowe",
@@ -246,6 +322,10 @@ class AI(commands.Cog):
         self,
         interaction: discord.Interaction
     ):
+
+        if not await self.check_ai_access(interaction):
+            return
+
         conversation_id = self.get_conversation_id(interaction)
 
         self.conversations.pop(conversation_id, None)
