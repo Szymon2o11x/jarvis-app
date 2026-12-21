@@ -13,6 +13,62 @@ class Fun(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
+    
+    # =====================================
+    # WHO'S THE DADDY 👑
+    # =====================================
+
+    @app_commands.command(
+        name="who-is-the-daddy",
+        description="Sprawdź, kto jest prawdziwym daddy. 👑"
+    )
+    @app_commands.allowed_contexts(
+        guilds=True, dms=True, private_channels=True
+    )
+    @app_commands.allowed_installs(guilds=True, users=True)
+    async def who_is_the_daddy(self, interaction: discord.Interaction):
+
+        embed = discord.Embed(
+            title="👑 WHO'S THE DADDY?",
+            description=(
+                f"**{interaction.user.mention} is the daddy!**\n\n"
+                "😎 Aura +1000\n"
+                "👑 Status: THE DADDY"
+            ),
+            color=discord.Color.gold()
+        )
+
+        await interaction.response.send_message(embed=embed)
+
+    # =====================================
+    # WHO'S THE MOMMY 💅
+    # =====================================
+
+    @app_commands.command(
+        name="who-is-the-mommy",
+        description="Sprawdź, kto jest prawdziwym mommy. 💅"
+    )
+    @app_commands.allowed_contexts(
+        guilds=True, dms=True, private_channels=True
+    )
+    @app_commands.allowed_installs(guilds=True, users=True)
+    async def who_is_the_mommy(self, interaction: discord.Interaction):
+
+        MOMMY_ID = 311531658618732544
+        mommy = await self.bot.fetch_user(MOMMY_ID)
+
+        embed = discord.Embed(
+            title="👑 WHO'S THE MOMMY?",
+            description=(
+                f"**{mommy.mention} is the mommy!**\n\n"
+                "💅 Aura +1000\n"
+                "👑 Status: THE MOMMY"
+            ),
+            color=discord.Color.pink()
+        )
+
+        await interaction.response.send_message(embed=embed)
+
     # =====================================
     # RZUT MONETĄ
     # =====================================
