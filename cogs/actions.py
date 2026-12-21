@@ -88,7 +88,7 @@ ACTIONS = {
     "Sleep": ("sleep", "😴", "zasypia przy"),
 
     # 🐶 Specjalne
-    "Petryk": ("petryk", "🐶", "gryzie swoją ostatnią szarą komórkę"),
+    "Petryk": ("petryk", "🐶", "gryzie ostatnią szarą komórkę"),
 }
 
 
