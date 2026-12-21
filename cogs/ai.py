@@ -1,6 +1,7 @@
 
 import os
 import time
+import asyncio
 import aiohttp
 import discord
 
@@ -9,10 +10,23 @@ from discord import app_commands
 
 
 # ==========================================
-# KONFIGURACJA
+# KONFIGURACJA DOSTĘPU
 # ==========================================
 
 OWNER_ID = 964552443910303815
+
+AI_ALLOWED_USERS = [
+    OWNER_ID
+]
+
+AI_BLOCKED_USERS = [
+    1209114509072142359
+]
+
+
+# ==========================================
+# KONFIGURACJA GROQ
+# ==========================================
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 MODEL = "openai/gpt-oss-120b"
@@ -49,7 +63,12 @@ class AI(commands.Cog):
 
     async def check_ai_access(self, interaction: discord.Interaction):
 
-        if interaction.user.id != OWNER_ID:
+        user_id = interaction.user.id
+
+        if (
+            user_id in AI_BLOCKED_USERS
+            or user_id not in AI_ALLOWED_USERS
+        ):
 
             embed = discord.Embed(
                 title="🔒 BRAK DOSTĘPU DO AI",
@@ -131,8 +150,6 @@ class AI(commands.Cog):
         interaction: discord.Interaction,
         pytanie: str
     ):
-
-        # BLOKADA DLA WSZYSTKICH POZA WŁAŚCICIELEM
 
         if not await self.check_ai_access(interaction):
             return
@@ -276,19 +293,12 @@ class AI(commands.Cog):
                     allowed_mentions=discord.AllowedMentions.none()
                 )
 
-        except aiohttp.ClientError as error:
+        except (aiohttp.ClientError, asyncio.TimeoutError) as error:
 
             print(f"[AI NETWORK ERROR] {error}")
 
             await interaction.followup.send(
-                "❌ Nie udało się połączyć z usługą AI.",
-                ephemeral=False
-            )
-
-        except (TimeoutError, asyncio.TimeoutError):
-
-            await interaction.followup.send(
-                "⏳ AI odpowiada zbyt długo. Spróbuj ponownie.",
+                "❌ Nie udało się połączyć z usługą AI lub upłynął limit czasu.",
                 ephemeral=False
             )
 
