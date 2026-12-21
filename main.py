@@ -14,10 +14,15 @@ from dotenv import load_dotenv
 
 
 # ==========================================
-# USTAWIENIA WŁAŚCICIELA
+# USTAWIENIA DOSTĘPU
 # ==========================================
 
 OWNER_ID = 964552443910303815
+
+ALLOWED_USERS = {
+    OWNER_ID,
+    1209114509072142359
+}
 
 
 # ==========================================
@@ -46,11 +51,13 @@ class PrivateCommandTree(app_commands.CommandTree):
         interaction: discord.Interaction
     ) -> bool:
 
-        if interaction.user.id != OWNER_ID:
+        if interaction.user.id not in ALLOWED_USERS:
+
             await interaction.response.send_message(
                 "🔒 Nie masz uprawnień do korzystania z J.A.R.V.I.S.",
                 ephemeral=True
             )
+
             return False
 
         return True
@@ -130,7 +137,6 @@ class JarvisBot(commands.Bot):
 
             try:
                 await self.load_extension(extension)
-
                 print(f"[OK] Załadowano: {extension}")
 
             except Exception as error:
@@ -170,6 +176,7 @@ async def on_ready():
     print(f"[JARVIS] Zalogowano jako: {bot.user}")
     print(f"[JARVIS] ID: {bot.user.id}")
     print(f"[JARVIS] Właściciel ID: {OWNER_ID}")
+    print(f"[JARVIS] Dozwoleni użytkownicy: {len(ALLOWED_USERS)}")
     print("[JARVIS] Ochrona komend aktywna.")
     print("----------------------------------")
 
