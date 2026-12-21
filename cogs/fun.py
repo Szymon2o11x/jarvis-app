@@ -225,6 +225,30 @@ class Fun(commands.Cog):
         )
 
         await interaction.response.send_message(embed=embed)
+    # =====================================
+    # WHO IS THE MOMMY?
+    # =====================================
+
+    @app_commands.command(
+        name="who-is-the-mommy",
+        description="Sprawdź, kto jest prawdziwą mommy. 👑"
+    )
+    @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
+    @app_commands.allowed_installs(guilds=True, users=True)
+    async def who_is_the_mommy(self, interaction: discord.Interaction):
+
+        MOMMY_ID = 311531658618732544
+
+        mommy = await self.bot.fetch_user(MOMMY_ID)
+
+        embed = create_embed(
+            "👑 WHO'S THE MOMMY?",
+            f"**{mommy.mention} is the mommy!**\n\n"
+            "💅 Aura +1000\n"
+            "👑 Status: THE MOMMY"
+        )
+
+        await interaction.response.send_message(embed=embed)
 
 
 async def setup(bot):
