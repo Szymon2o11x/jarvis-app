@@ -23,26 +23,7 @@ class Fun(commands.Cog):
     async def coinflip(self, interaction: discord.Interaction):
         result = random.choice(["🪙 Orzeł!", "🪙 Reszka!"])
         await interaction.response.send_message(result)
-
-    # =====================================
-    # JARVIS 🦊
-    # =====================================
-
-    @app_commands.command(
-        name="jarvis-lisy",
-        description="Jarvis daje Ci liska 🦊"
-    )
-    @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
-    @app_commands.allowed_installs(guilds=True, users=True)
-    async def jarvis(self, interaction: discord.Interaction):
-        embed = discord.Embed(
-            title="🦊 JARVIS przynosi liska!",
-            description="[Kliknij tutaj, aby poznać lisy https://pl.pornhub.com/model/sweetie-fox",
-            color=discord.Color.orange()
-        )
-
-        await interaction.response.send_message(embed=embed)
-
+        
 
 async def setup(bot):
     await bot.add_cog(Fun(bot))
