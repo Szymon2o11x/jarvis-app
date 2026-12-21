@@ -8,7 +8,17 @@ import asyncio
 
 import config
 import database
+import logging
+import sys
 
+logging.basicConfig(
+    level=logging.INFO,
+    stream=sys.stdout,
+    format="%(asctime)s | %(levelname)s | %(message)s"
+)
+discord.utils.setup_logging(level=logging.INFO)
+
+print("[JARVIS] Uruchamianie...", flush=True)
 
 # =====================================
 # KONFIGURACJA
