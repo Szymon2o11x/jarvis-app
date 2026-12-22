@@ -101,7 +101,7 @@ class Core(commands.Cog):
     async def jarvis_masuj_mi_jajka(
         self,
         interaction: discord.Interaction,
-        osoba: discord.User = None
+        osoba: discord.Member = None
     ):
         messages = [
             "Sir... jestem sztuczną inteligencją, nie masażystą. 💀",
@@ -109,8 +109,8 @@ class Core(commands.Cog):
             "Czy mam wezwać odpowiedniego specjalistę, sir? 💀",
             "Przepraszam, sir. Ta funkcja nie została zainstalowana.",
             "Moje protokoły lokaja nie przewidują takiego zadania. 😭",
-            "Już sie robi Sir",
-            "prosze się zrelaksować Sir",
+            "Już się robi, Sir.",
+            "Proszę się zrelaksować, Sir.",
             "Wszystko będzie w porządku, sir.",
             "Sir już się tym zajmuję, proszę się nie martwić.",
             "Sir, proszę się nie martwić. Wszystko jest pod kontrolą.",
@@ -121,16 +121,43 @@ class Core(commands.Cog):
             "Sir, proszę nie odpalać gejowskiego trybu.",
             "Sir, proszę nie odpalać gejowskiego porno.",
             "Sir, proszę nie odpalać gejowskiego porno w pracy.",
-            "Sir, proszę nie odpalać gejowskiego porno w pracy na służbowym komputerze.",
+            "Sir, proszę nie odpalać gejowskiego porno w pracy na służbowym komputerze."
         ]
 
         target = osoba or interaction.user
         message = random.choice(messages)
 
         await interaction.response.send_message(
-            f"🤖 {target.mention}\n{message}",
-            ephemeral=False
+            f"🤖 {target.mention}\n{message}"
         )
+
+        @app_commands.command(
+            name="jarvis-wycałuj-mi-jajka",
+            description="J.A.R.V.I.S. wykonuje polecenie całowania."
+        )
+        @app_commands.describe(
+            osoba="Kogo J.A.R.V.I.S. ma pocałować?"
+        )
+        async def jarvis_caluj(
+            self,
+            interaction: discord.Interaction,
+            osoba: discord.Member = None
+        ):
+            messages = [
+                "J.A.R.V.I.S. przesyła całusa! 💋",
+                "Oczywiście, Sir. *cmok* 😘",
+                "Protokół całowania został aktywowany. 💗",
+                "Sir, czy mam kontynuować? 😳",
+                "Mwah! 💋",
+                "Z przyjemnością, Sir. ❤️",
+                "Sir ja nie mam ust"
+            ]
+    
+            target = osoba or interaction.user
+    
+            await interaction.response.send_message(
+                f"🤖 {target.mention}\n{random.choice(messages)}"
+            )
 
 
 async def setup(bot):
