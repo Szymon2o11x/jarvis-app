@@ -1,4 +1,4 @@
-
+```python
 import discord
 from discord.ext import commands
 from discord import app_commands
@@ -18,7 +18,7 @@ class Core(commands.Cog):
     async def ping(self, interaction: discord.Interaction):
         latency = round(self.bot.latency * 1000)
         embed = create_embed("🏓 Pong!", f"Opóźnienie: **{latency} ms**")
-        await interaction.response.send_message(embed=embed, ephemeral=False)
+        await interaction.response.send_message(embed=embed)
 
     @app_commands.command(name="about", description="Informacje o J.A.R.V.I.S.")
     async def about(self, interaction: discord.Interaction):
@@ -30,7 +30,7 @@ class Core(commands.Cog):
             f"**Komendy:** {len(self.bot.tree.get_commands())}\n\n"
             "Twój osobisty asystent Discord."
         )
-        await interaction.response.send_message(embed=embed, ephemeral=False)
+        await interaction.response.send_message(embed=embed)
 
     @app_commands.command(name="help", description="Wyświetla wszystkie komendy J.A.R.V.I.S.")
     async def help(self, interaction: discord.Interaction):
@@ -56,6 +56,7 @@ class Core(commands.Cog):
                 if len(current_chunk) + len(line) + 1 > 1000:
                     chunks.append(current_chunk)
                     current_chunk = ""
+
                 current_chunk += line + "\n"
 
             if current_chunk:
@@ -70,7 +71,8 @@ class Core(commands.Cog):
             value="Użyj `/` na Discordzie, aby zobaczyć dostępne komendy i ich argumenty.",
             inline=False
         )
-        await interaction.response.send_message(embed=embed, ephemeral=False)
+
+        await interaction.response.send_message(embed=embed)
 
     @app_commands.command(name="jarvis", description="Wywołaj J.A.R.V.I.S.")
     async def jarvis(self, interaction: discord.Interaction):
@@ -85,7 +87,8 @@ class Core(commands.Cog):
             "Jestem gotowy do działania, sir!",
             "Sir, proszę wydać polecenie.",
         ]
-        await interaction.response.send_message(random.choice(messages), ephemeral=False)
+
+        await interaction.response.send_message(random.choice(messages))
 
     # ==========================================
     # SEKRETNA KOMENDA 😂
@@ -125,40 +128,44 @@ class Core(commands.Cog):
         ]
 
         target = osoba or interaction.user
-        message = random.choice(messages)
 
         await interaction.response.send_message(
-            f"🤖 {target.mention}\n{message}"
+            f"🤖 {target.mention}\n{random.choice(messages)}"
         )
 
-        @app_commands.command(
-            name="jarvis-wycałuj-mi-jajka",
-            description="J.A.R.V.I.S. wykonuje polecenie całowania."
+    # ==========================================
+    # KOMENDA CAŁOWANIA 💋
+    # ==========================================
+
+    @app_commands.command(
+        name="jarvis-wycałuj-mi-jajka",
+        description="J.A.R.V.I.S. wykonuje polecenie całowania."
+    )
+    @app_commands.describe(
+        osoba="Kogo J.A.R.V.I.S. ma pocałować?"
+    )
+    async def jarvis_caluj(
+        self,
+        interaction: discord.Interaction,
+        osoba: discord.Member = None
+    ):
+        messages = [
+            "J.A.R.V.I.S. przesyła całusa! 💋",
+            "Oczywiście, Sir. *cmok* 😘",
+            "Protokół całowania został aktywowany. 💗",
+            "Sir, czy mam kontynuować? 😳",
+            "Mwah! 💋",
+            "Z przyjemnością, Sir. ❤️",
+            "Sir ja nie mam ust"
+        ]
+
+        target = osoba or interaction.user
+
+        await interaction.response.send_message(
+            f"🤖 {target.mention}\n{random.choice(messages)}"
         )
-        @app_commands.describe(
-            osoba="Kogo J.A.R.V.I.S. ma pocałować?"
-        )
-        async def jarvis_caluj(
-            self,
-            interaction: discord.Interaction,
-            osoba: discord.Member = None
-        ):
-            messages = [
-                "J.A.R.V.I.S. przesyła całusa! 💋",
-                "Oczywiście, Sir. *cmok* 😘",
-                "Protokół całowania został aktywowany. 💗",
-                "Sir, czy mam kontynuować? 😳",
-                "Mwah! 💋",
-                "Z przyjemnością, Sir. ❤️",
-                "Sir ja nie mam ust"
-            ]
-    
-            target = osoba or interaction.user
-    
-            await interaction.response.send_message(
-                f"🤖 {target.mention}\n{random.choice(messages)}"
-            )
 
 
 async def setup(bot):
     await bot.add_cog(Core(bot))
+```
