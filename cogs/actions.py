@@ -1,4 +1,4 @@
-```python
+
 import discord
 import aiohttp
 import random
@@ -86,85 +86,52 @@ ACTIONS = {
 }
 
 
+# ==========================================
+# SPECJALNE AKCJE J.A.R.V.I.S.
+# ==========================================
+
+JARVIS_ACTIONS = {
+    "Masuj mi jajka": [
+        "Sir... jestem sztuczną inteligencją, nie masażystą. 💀",
+        "Obawiam się, że to wykracza poza moje obowiązki, sir. 🤖",
+        "Czy mam wezwać odpowiedniego specjalistę, sir? 💀",
+        "Przepraszam, sir. Ta funkcja nie została zainstalowana.",
+        "Moje protokoły lokaja nie przewidują takiego zadania. 😭",
+        "Już sie robi Sir",
+        "prosze się zrelaksować Sir",
+        "Wszystko będzie w porządku, sir.",
+        "Sir już się tym zajmuję, proszę się nie martwić.",
+        "Sir, proszę się nie martwić. Wszystko jest pod kontrolą.",
+        "Sir, proszę nie tryskać. To nie jest odpowiednie zachowanie.",
+        "Sir, proszę zachować spokój. To nie jest odpowiednie zachowanie.",
+        "Sir, proszę nie tryskać.",
+        "Sir, proszę zachować spokój.",
+        "Sir, proszę nie odpalać gejowskiego trybu.",
+        "Sir, proszę nie odpalać gejowskiego porno.",
+        "Sir, proszę nie odpalać gejowskiego porno w pracy.",
+        "Sir, proszę nie odpalać gejowskiego porno w pracy na służbowym komputerze."
+    ],
+
+    "Wycałuj mi jajka": [
+        "J.A.R.V.I.S. przesyła całusa! 💋",
+        "Oczywiście, Sir. *cmok* 😘",
+        "Protokół całowania został aktywowany. 💗",
+        "Sir, czy mam kontynuować? 😳",
+        "Mwah! 💋",
+        "Z przyjemnością, Sir. ❤️",
+        "Sir, ja nie mam ust."
+    ]
+}
+
+
+# ==========================================
+# COG ACTIONS
+# ==========================================
+
 class Actions(commands.Cog):
 
     def __init__(self, bot):
         self.bot = bot
-
-    # ==========================================
-    # JARVIS - MASOWANIE 😂
-    # ==========================================
-
-    @app_commands.command(
-        name="jarvis-masuj-mi-jajka",
-        description="Wydaj J.A.R.V.I.S. nietypowe polecenie."
-    )
-    @app_commands.describe(
-        osoba="Komu J.A.R.V.I.S. ma wykonać polecenie?"
-    )
-    async def jarvis_masuj_mi_jajka(
-        self,
-        interaction: discord.Interaction,
-        osoba: discord.Member = None
-    ):
-        messages = [
-            "Sir... jestem sztuczną inteligencją, nie masażystą. 💀",
-            "Obawiam się, że to wykracza poza moje obowiązki, sir. 🤖",
-            "Czy mam wezwać odpowiedniego specjalistę, sir? 💀",
-            "Przepraszam, sir. Ta funkcja nie została zainstalowana.",
-            "Moje protokoły lokaja nie przewidują takiego zadania. 😭",
-            "Już sie robi Sir",
-            "prosze się zrelaksować Sir",
-            "Wszystko będzie w porządku, sir.",
-            "Sir już się tym zajmuję, proszę się nie martwić.",
-            "Sir, proszę się nie martwić. Wszystko jest pod kontrolą.",
-            "Sir, proszę nie tryskać. To nie jest odpowiednie zachowanie.",
-            "Sir, proszę zachować spokój. To nie jest odpowiednie zachowanie.",
-            "Sir, proszę nie tryskać.",
-            "Sir, proszę zachować spokój.",
-            "Sir, proszę nie odpalać gejowskiego trybu.",
-            "Sir, proszę nie odpalać gejowskiego porno.",
-            "Sir, proszę nie odpalać gejowskiego porno w pracy.",
-            "Sir, proszę nie odpalać gejowskiego porno w pracy na służbowym komputerze."
-        ]
-
-        target = osoba or interaction.user
-
-        await interaction.response.send_message(
-            f"🤖 {target.mention}\n{random.choice(messages)}"
-        )
-
-    # ==========================================
-    # JARVIS - CAŁOWANIE 💋
-    # ==========================================
-
-    @app_commands.command(
-        name="jarvis-wycałuj-mi-jajka",
-        description="J.A.R.V.I.S. wykonuje polecenie całowania."
-    )
-    @app_commands.describe(
-        osoba="Kogo J.A.R.V.I.S. ma pocałować?"
-    )
-    async def jarvis_caluj(
-        self,
-        interaction: discord.Interaction,
-        osoba: discord.Member = None
-    ):
-        messages = [
-            "J.A.R.V.I.S. przesyła całusa! 💋",
-            "Oczywiście, Sir. *cmok* 😘",
-            "Protokół całowania został aktywowany. 💗",
-            "Sir, czy mam kontynuować? 😳",
-            "Mwah! 💋",
-            "Z przyjemnością, Sir. ❤️",
-            "Sir, ja nie mam ust."
-        ]
-
-        target = osoba or interaction.user
-
-        await interaction.response.send_message(
-            f"🤖 {target.mention}\n{random.choice(messages)}"
-        )
 
     # ==========================================
     # AUTOUZUPEŁNIANIE
@@ -175,10 +142,11 @@ class Actions(commands.Cog):
         interaction: discord.Interaction,
         current: str
     ):
-        names = list(ACTIONS.keys()) + [
-            "Enslave Him",
-            "Enslave Them"
-        ]
+        names = (
+            list(JARVIS_ACTIONS.keys())
+            + list(ACTIONS.keys())
+            + ["Enslave Him", "Enslave Them"]
+        )
 
         return [
             app_commands.Choice(name=name, value=name)
@@ -215,12 +183,16 @@ class Actions(commands.Cog):
         user5: discord.User = None
     ):
 
+        # Wyszukiwanie akcji
+        all_actions = (
+            list(JARVIS_ACTIONS.keys())
+            + list(ACTIONS.keys())
+            + ["Enslave Him", "Enslave Them"]
+        )
+
         action_name = next(
             (
-                name for name in list(ACTIONS.keys()) + [
-                    "Enslave Him",
-                    "Enslave Them"
-                ]
+                name for name in all_actions
                 if name.lower() == do.lower()
             ),
             None
@@ -233,7 +205,7 @@ class Actions(commands.Cog):
             )
             return
 
-        # Pobieranie wybranych użytkowników
+        # Pobieranie użytkowników
         targets = [
             user for user in [user1, user2, user3, user4, user5]
             if user is not None
@@ -250,6 +222,7 @@ class Actions(commands.Cog):
 
         targets = unique_targets
 
+        # Walidacja Enslave
         if action_name == "Enslave Him" and len(targets) != 1:
             await interaction.response.send_message(
                 "❌ Enslave Him wymaga dokładnie jednej osoby.",
@@ -266,6 +239,20 @@ class Actions(commands.Cog):
 
         actor = interaction.user
         mentions = ", ".join(user.mention for user in targets)
+
+        # ======================================
+        # SPECJALNE AKCJE J.A.R.V.I.S.
+        # ======================================
+
+        if action_name in JARVIS_ACTIONS:
+
+            target = targets[0]
+            message = random.choice(JARVIS_ACTIONS[action_name])
+
+            await interaction.response.send_message(
+                f"🤖 {target.mention}\n{message}"
+            )
+            return
 
         # ======================================
         # ENSLAVE HIM
@@ -320,7 +307,7 @@ class Actions(commands.Cog):
             return
 
         # ======================================
-        # POZOSTAŁE AKCJE
+        # POZOSTAŁE AKCJE Z GIF-AMI
         # ======================================
 
         endpoint, emoji, description = ACTIONS[action_name]
@@ -370,6 +357,9 @@ class Actions(commands.Cog):
         )
 
 
+# ==========================================
+# ŁADOWANIE COGA
+# ==========================================
+
 async def setup(bot):
     await bot.add_cog(Actions(bot))
-```
