@@ -82,7 +82,7 @@ class Core(commands.Cog):
             "Miło Pana ponownie widzieć, sir.",
             "Czy mogę w czymś pomóc, sir?",
             "Oczekuję na polecenia. 🤖",
-            "Jestem gotowy do działania, sir!"
+            "Jestem gotowy do działania, sir!",
             "Sir, proszę wydać polecenie.",
         ]
         await interaction.response.send_message(random.choice(messages), ephemeral=False)
@@ -95,7 +95,14 @@ class Core(commands.Cog):
         name="jarvis-masuj-mi-jajka",
         description="Wydaj J.A.R.V.I.S. nietypowe polecenie."
     )
-    async def jarvis_masuj_mi_jajka(self, interaction: discord.Interaction):
+    @app_commands.describe(
+        osoba="Komu JARVIS ma wykonać polecenie?"
+    )
+    async def jarvis_masuj_mi_jajka(
+        self,
+        interaction: discord.Interaction,
+        osoba: discord.User = None
+    ):
         messages = [
             "Sir... jestem sztuczną inteligencją, nie masażystą. 💀",
             "Obawiam się, że to wykracza poza moje obowiązki, sir. 🤖",
@@ -116,7 +123,14 @@ class Core(commands.Cog):
             "Sir, proszę nie odpalać gejowskiego porno w pracy.",
             "Sir, proszę nie odpalać gejowskiego porno w pracy na służbowym komputerze.",
         ]
-        await interaction.response.send_message(random.choice(messages), ephemeral=False)
+
+        target = osoba or interaction.user
+        message = random.choice(messages)
+
+        await interaction.response.send_message(
+            f"🤖 {target.mention}\n{message}",
+            ephemeral=False
+        )
 
 
 async def setup(bot):
