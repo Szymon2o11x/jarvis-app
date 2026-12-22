@@ -1,4 +1,4 @@
-
+```python
 import discord
 from discord.ext import commands
 from discord import app_commands
@@ -142,58 +142,38 @@ class JarvisBot(commands.Bot):
             except Exception as error:
 
                 print(f"[BŁĄD] {extension}: {error}")
-
                 raise
 
-        # Synchronizacja komend Discord
+        # ======================================
+        # DIAGNOSTYKA KOMEND
+        # ======================================
+
+        print("\n[JARVIS] ZAREJESTROWANE KOMENDY:")
+
+        for command in self.tree.get_commands():
+
+            print(f"\n/{command.name}")
+
+            if isinstance(command, app_commands.Command):
+
+                for parameter in command.parameters:
+
+                    print(
+                        f"  Argument: {parameter.name} | "
+                        f"Wymagany: {parameter.required}"
+                    )
+
+        # ======================================
+        # SYNCHRONIZACJA DISCORD
+        # ======================================
+
+        print("\n[JARVIS] Synchronizowanie komend...")
 
         synced = await self.tree.sync()
 
-        print("----------------------------------")
-        print(f"Zsynchronizowano: {len(synced)} komend")
-        print("----------------------------------")
+        print("\n[JARVIS] ZSYNCHRONIZOWANE KOMENDY:")
 
-    # ======================================
-    # ZAMYKANIE BOTA
-    # ======================================
+        for command in synced:
+            print(f"[SYNC] /{command.name}")
 
-    async def close(self):
-
-        await super().close()
-
-
-# ==========================================
-# URUCHOMIENIE
-# ==========================================
-
-bot = JarvisBot()
-
-
-@bot.event
-async def on_ready():
-
-    print("----------------------------------")
-    print(f"[JARVIS] Zalogowano jako: {bot.user}")
-    print(f"[JARVIS] ID: {bot.user.id}")
-    print(f"[JARVIS] Właściciel ID: {OWNER_ID}")
-    print(f"[JARVIS] Dozwoleni użytkownicy: {len(ALLOWED_USERS)}")
-    print("[JARVIS] Ochrona komend aktywna.")
-    print("----------------------------------")
-
-
-# ==========================================
-# SPRAWDZENIE TOKENU
-# ==========================================
-
-if not TOKEN:
-
-    raise RuntimeError(
-        "Nie znaleziono DISCORD_TOKEN w zmiennych środowiskowych!"
-    )
-
-
-# ==========================================
-# START
-# ==========================================
-
-bot.run(TOKEN)
+        print("----------------------------------
