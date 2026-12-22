@@ -1,29 +1,16 @@
-```python
-import discord
-from discord.ext import commands
-from discord import app_commands
-
-import os
 import logging
+import os
 import sys
+
+import discord
+from discord import app_commands
+from discord.ext import commands
+from dotenv import load_dotenv
 
 import config
 import database
 
-from dotenv import load_dotenv
-
-
-# ==========================================
-# USTAWIENIA DOSTĘPU
-# ==========================================
-
 OWNER_ID = 964552443910303815
-
-ALLOWED_USERS = {
-    OWNER_ID,
-    1209114509072142359
-}
-
 
 # ==========================================
 # LOGOWANIE
@@ -32,45 +19,15 @@ ALLOWED_USERS = {
 logging.basicConfig(
     level=logging.INFO,
     stream=sys.stdout,
-    format="%(asctime)s | %(levelname)s | %(message)s"
+    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s"
 )
 
 discord.utils.setup_logging(level=logging.INFO)
 
-print("[JARVIS] Uruchamianie...", flush=True)
-
-
-# ==========================================
-# ZABEZPIECZENIE KOMEND SLASH
-# ==========================================
-
-class PrivateCommandTree(app_commands.CommandTree):
-
-    async def interaction_check(
-        self,
-        interaction: discord.Interaction
-    ) -> bool:
-
-        if interaction.user.id not in ALLOWED_USERS:
-
-            await interaction.response.send_message(
-                "🔒 Nie masz uprawnień do korzystania z J.A.R.V.I.S.",
-                ephemeral=True
-            )
-
-            return False
-
-        return True
-
-
-# ==========================================
-# TOKEN
-# ==========================================
-
 load_dotenv()
-
 TOKEN = os.getenv("DISCORD_TOKEN")
 
+print("[JARVIS] Uruchamianie...", flush=True)
 
 # ==========================================
 # INTENCJE
@@ -81,7 +38,6 @@ intents = discord.Intents.none()
 intents.guilds = True
 intents.members = True
 intents.message_content = True
-
 
 # ==========================================
 # GŁÓWNA KLASA BOTA
@@ -94,8 +50,6 @@ class JarvisBot(commands.Bot):
         super().__init__(
             command_prefix=config.PREFIX,
             intents=intents,
-
-            tree_cls=PrivateCommandTree,
 
             allowed_installs=app_commands.AppInstallationType(
                 guild=True,
@@ -119,9 +73,9 @@ class JarvisBot(commands.Bot):
 
         database.create_tables()
 
-        print("----------------------------------")
+        print("=" * 45)
         print("ŁADOWANIE J.A.R.V.I.S.")
-        print("----------------------------------")
+        print("=" * 45)
 
         extensions = [
             "cogs.core",
@@ -133,16 +87,20 @@ class JarvisBot(commands.Bot):
             "cogs.actions"
         ]
 
+        failed_extensions = []
+
         for extension in extensions:
 
             try:
                 await self.load_extension(extension)
-                print(f"[OK] Załadowano: {extension}")
+                print(f"[OK] Załadowano: {extension}", flush=True)
 
-            except Exception as error:
-
-                print(f"[BŁĄD] {extension}: {error}")
-                raise
+            except Exception:
+                failed_extensions.append(extension)
+                logging.exception(
+                    "Nie udało się załadować %s",
+                    extension
+                )
 
         # ======================================
         # DIAGNOSTYKA KOMEND
@@ -159,7 +117,7 @@ class JarvisBot(commands.Bot):
                 for parameter in command.parameters:
 
                     print(
-                        f"  Argument: {parameter.name} | "
+                        f" Argument: {parameter.name} | "
                         f"Wymagany: {parameter.required}"
                     )
 
@@ -169,11 +127,51 @@ class JarvisBot(commands.Bot):
 
         print("\n[JARVIS] Synchronizowanie komend...")
 
-        synced = await self.tree.sync()
+        try:
 
-        print("\n[JARVIS] ZSYNCHRONIZOWANE KOMENDY:")
+            synced = await self.tree.sync()
 
-        for command in synced:
-            print(f"[SYNC] /{command.name}")
+            print(f"[OK] Zsynchronizowano {len(synced)} komend.")
 
-        print("----------------------------------
+            for command in synced:
+                print(f"[SYNC] /{command.name}")
+
+        except Exception:
+            logging.exception("Błąd synchronizacji komend")
+
+        if failed_extensions:
+            print(
+                "[UWAGA] Nie załadowano: "
+                + ", ".join(failed_extensions)
+            )
+
+    # ======================================
+    # GOTOWOŚĆ
+    # ======================================
+
+    async def on_ready(self):
+
+        print("=" * 45)
+        print(f"[JARVIS] Zalogowano jako: {self.user}")
+        print(f"[JARVIS] ID: {self.user.id}")
+        print(f"[JARVIS] Właściciel ID: {OWNER_ID}")
+        print("[JARVIS] Bot jest gotowy.")
+        print("=" * 45)
+
+
+# ==========================================
+# SPRAWDZENIE TOKENU
+# ==========================================
+
+if not TOKEN:
+    raise RuntimeError(
+        "Nie znaleziono DISCORD_TOKEN!"
+    )
+
+
+# ==========================================
+# START
+# ==========================================
+
+bot = JarvisBot()
+bot.run(TOKEN)
