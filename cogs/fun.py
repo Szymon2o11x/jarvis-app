@@ -15,6 +15,40 @@ class Fun(commands.Cog):
 
     
     # =====================================
+    # JARVIS CAŁUJE 🥚
+    # =====================================
+
+    @app_commands.command(
+        name="jarvis",
+        description="Jarvis wycałuje jajka 💀"
+    )
+    @app_commands.describe(
+        osoba="Kogo JARVIS ma wycałować?"
+    )
+    @app_commands.allowed_contexts(
+        guilds=True, dms=True, private_channels=True
+    )
+    @app_commands.allowed_installs(guilds=True, users=True)
+    async def jarvis_kiss(
+        self,
+        interaction: discord.Interaction,
+        osoba: discord.User = None
+    ):
+        target = osoba or interaction.user
+
+        embed = discord.Embed(
+            title="🤖 J.A.R.V.I.S.",
+            description=(
+                f"💋 JARVIS całuje jajka "
+                f"{target.mention}! 🥚😭"
+            ),
+            color=discord.Color.pink()
+        )
+
+        await interaction.response.send_message(embed=embed)
+
+    
+    # =====================================
     # WHO'S THE DADDY 👑
     # =====================================
 
