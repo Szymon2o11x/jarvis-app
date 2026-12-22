@@ -1,6 +1,7 @@
-
+```python
 import discord
 import aiohttp
+import random
 
 from discord.ext import commands
 from discord import app_commands
@@ -37,13 +38,6 @@ ACTIONS = {
     "Blowkiss": ("blowkiss", "😘", "przesyła buziaka"),
 
     # 💦 Seksualne
-    "Cuddle": ("cuddle", "🫂", "przytula się z"),
-    "Handhold": ("handhold", "🤝", "trzyma za rękę"),
-    "Nuzzle": ("nuzzle", "🐱", "ociera się o"),
-    "Boop": ("boop", "👉", "dotyka noska"),
-    "Carry": ("carry", "💪", "nosi na rękach"),
-    "Lean": ("lean", "🫂", "opiera się o"),
-    "Shoulder": ("shoulder", "🫂", "opiera głowę na ramieniu"),
     "Fuck": ("fuck", "💦", "ma stosunek seksualny z"),
     "69": ("69", "💦", "uprawia seks w pozycji 69 z"),
     "Blowjob": ("blowjob", "💦", "wykonuje seks oralny na"),
@@ -96,6 +90,81 @@ class Actions(commands.Cog):
 
     def __init__(self, bot):
         self.bot = bot
+
+    # ==========================================
+    # JARVIS - MASOWANIE 😂
+    # ==========================================
+
+    @app_commands.command(
+        name="jarvis-masuj-mi-jajka",
+        description="Wydaj J.A.R.V.I.S. nietypowe polecenie."
+    )
+    @app_commands.describe(
+        osoba="Komu J.A.R.V.I.S. ma wykonać polecenie?"
+    )
+    async def jarvis_masuj_mi_jajka(
+        self,
+        interaction: discord.Interaction,
+        osoba: discord.Member = None
+    ):
+        messages = [
+            "Sir... jestem sztuczną inteligencją, nie masażystą. 💀",
+            "Obawiam się, że to wykracza poza moje obowiązki, sir. 🤖",
+            "Czy mam wezwać odpowiedniego specjalistę, sir? 💀",
+            "Przepraszam, sir. Ta funkcja nie została zainstalowana.",
+            "Moje protokoły lokaja nie przewidują takiego zadania. 😭",
+            "Już sie robi Sir",
+            "prosze się zrelaksować Sir",
+            "Wszystko będzie w porządku, sir.",
+            "Sir już się tym zajmuję, proszę się nie martwić.",
+            "Sir, proszę się nie martwić. Wszystko jest pod kontrolą.",
+            "Sir, proszę nie tryskać. To nie jest odpowiednie zachowanie.",
+            "Sir, proszę zachować spokój. To nie jest odpowiednie zachowanie.",
+            "Sir, proszę nie tryskać.",
+            "Sir, proszę zachować spokój.",
+            "Sir, proszę nie odpalać gejowskiego trybu.",
+            "Sir, proszę nie odpalać gejowskiego porno.",
+            "Sir, proszę nie odpalać gejowskiego porno w pracy.",
+            "Sir, proszę nie odpalać gejowskiego porno w pracy na służbowym komputerze."
+        ]
+
+        target = osoba or interaction.user
+
+        await interaction.response.send_message(
+            f"🤖 {target.mention}\n{random.choice(messages)}"
+        )
+
+    # ==========================================
+    # JARVIS - CAŁOWANIE 💋
+    # ==========================================
+
+    @app_commands.command(
+        name="jarvis-wycałuj-mi-jajka",
+        description="J.A.R.V.I.S. wykonuje polecenie całowania."
+    )
+    @app_commands.describe(
+        osoba="Kogo J.A.R.V.I.S. ma pocałować?"
+    )
+    async def jarvis_caluj(
+        self,
+        interaction: discord.Interaction,
+        osoba: discord.Member = None
+    ):
+        messages = [
+            "J.A.R.V.I.S. przesyła całusa! 💋",
+            "Oczywiście, Sir. *cmok* 😘",
+            "Protokół całowania został aktywowany. 💗",
+            "Sir, czy mam kontynuować? 😳",
+            "Mwah! 💋",
+            "Z przyjemnością, Sir. ❤️",
+            "Sir, ja nie mam ust."
+        ]
+
+        target = osoba or interaction.user
+
+        await interaction.response.send_message(
+            f"🤖 {target.mention}\n{random.choice(messages)}"
+        )
 
     # ==========================================
     # AUTOUZUPEŁNIANIE
@@ -303,3 +372,4 @@ class Actions(commands.Cog):
 
 async def setup(bot):
     await bot.add_cog(Actions(bot))
+```
