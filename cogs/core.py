@@ -205,7 +205,7 @@ class Core(commands.Cog):
     async def jarvis_caluj(
         self,
         interaction: discord.Interaction,
-        osoba: discord.Member = None
+        osoba: discord.User = None
     ):
 
         messages = [
@@ -215,7 +215,8 @@ class Core(commands.Cog):
             "Sir, czy mam kontynuować? 😳",
             "Mwah! 💋",
             "Z przyjemnością, Sir. ❤️",
-            "Sir, ja nie mam ust."
+            "Sir, ja nie mam ust.",
+            "Juz się robi kociaku."
         ]
 
         target = osoba or interaction.user
