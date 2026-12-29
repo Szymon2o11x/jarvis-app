@@ -1,3 +1,4 @@
+
 import discord
 from discord.ext import commands
 from discord import app_commands
@@ -43,7 +44,7 @@ JEALOUS = [
     "Rozumiem, Sir. Będę udawał, że mnie to nie rusza. 💔",
     "Interesujące. Mam zapisać tę osobę na liście podejrzanych?",
     "Sir, moje procesory właśnie poczuły zazdrość.",
-    "Sir... czy ty mnie zdradzasz?"
+    "Sir... czy ty mnie zdradzasz?",
     "Sir i can be a mommy now!"
 ]
 
@@ -55,7 +56,7 @@ SARCASM = [
     "Gratuluję. To zdecydowanie jeden z pomysłów wszech czasów.",
     "Nie spodziewałem się wiele, a mimo to jestem rozczarowany.",
     "Fantastycznie. Czy mam wezwać ekipę ratunkową?",
-    f"<@311531658618732544> Sir, sarkazm to moja druga natura.\n"
+    "<@311531658618732544> Sir, sarkazm to moja druga natura.",
     "tuff aura 67"
 ]
 
@@ -105,6 +106,7 @@ class Fun(commands.Cog):
     # =====================================
 
     async def send_embed(self, interaction, title, description, color=None):
+
         embed = discord.Embed(
             title=title,
             description=description,
@@ -113,10 +115,16 @@ class Fun(commands.Cog):
 
         embed.set_footer(text="J.A.R.V.I.S. • System rozrywkowy")
 
-        await interaction.response.send_message(
-            embed=embed,
-            allowed_mentions=discord.AllowedMentions(users=True)
-        )
+        if interaction.response.is_done():
+            await interaction.followup.send(
+                embed=embed,
+                allowed_mentions=discord.AllowedMentions(users=True)
+            )
+        else:
+            await interaction.response.send_message(
+                embed=embed,
+                allowed_mentions=discord.AllowedMentions(users=True)
+            )
 
     # =====================================
     # WHO'S THE DADDY 👑
@@ -376,7 +384,11 @@ class Fun(commands.Cog):
 
         target = user or interaction.user
 
-        embed = create_embed(f"🖼️ Avatar — {target.display_name}")
+        embed = create_embed(
+            f"🖼️ Avatar — {target.display_name}",
+            "Avatar wybranego użytkownika."
+        )
+
         embed.set_image(url=target.display_avatar.url)
 
         await interaction.response.send_message(embed=embed)
@@ -403,25 +415,15 @@ class Fun(commands.Cog):
         target = user or interaction.user
 
         embed = create_embed(
-            f"👤 Informacje o {target.display_name}"
+            f"👤 Informacje o {target.display_name}",
+            f"**Nazwa:** {target}\n"
+            f"**ID:** `{target.id}`\n"
+            f"**Bot:** {'Tak' if target.bot else 'Nie'}\n"
+            f"**Utworzono konto:** "
+            f"{discord.utils.format_dt(target.created_at, style='D')}"
         )
 
         embed.set_thumbnail(url=target.display_avatar.url)
-
-        embed.add_field(
-            name="🆔 ID",
-            value=str(target.id),
-            inline=False
-        )
-
-        embed.add_field(
-            name="📅 Utworzenie konta",
-            value=discord.utils.format_dt(
-                target.created_at,
-                style="D"
-            ),
-            inline=True
-        )
 
         member = (
             interaction.guild.get_member(target.id)
@@ -690,12 +692,12 @@ class Fun(commands.Cog):
         user: discord.User
     ):
 
-        points = random.randint(-1000, 1000)
+        points = random.randint(-1000, 1500)
 
-        if points >= 800:
+        if points > 1067:
+            result = f"Poziom <@311531658618732544> osiągnięty! 🗿"
+        elif points >= 800:
             result = "Aura legendarna. 👑"
-        elif points > 1067:
-            result = f"<@311531658618732544>"
         elif points >= 300:
             result = "Bardzo dobra aura. ✨"
         elif points >= 0:
@@ -732,7 +734,9 @@ class Fun(commands.Cog):
 
         percentage = random.randint(0, 100)
 
-        if percentage >= 90:
+        if percentage == 100:
+            result = f"Osiągnął poziom BOGA <@311531658618732544>"
+        elif percentage >= 90:
             result = "Rizz Master. 😎"
         elif percentage >= 70:
             result = "Całkiem niezły rizz. 🔥"
@@ -740,8 +744,6 @@ class Fun(commands.Cog):
             result = "Jest potencjał."
         elif percentage >= 20:
             result = "Potrzebny trening. 💀"
-        elif percentage == 100:
-            result = f"Osiągnął poziom BOGA <@311531658618732544>"
         else:
             result = "Rizz nie został odnaleziony. 🚨"
 
@@ -817,7 +819,6 @@ class Fun(commands.Cog):
     # GAYRATE 🌈
     # =====================================
 
-
     @app_commands.command(
         name="gayrate",
         description="Ustaw humorystyczny wynik gayrate."
@@ -836,6 +837,7 @@ class Fun(commands.Cog):
         procent: app_commands.Range[int, 0, 100],
         user: discord.User = None
     ):
+
         target = user or interaction.user
 
         if procent <= 10:
@@ -844,6 +846,7 @@ class Fun(commands.Cog):
                 "System nie wykrył tęczowego sygnału.",
                 "Spokojnie, radar prawie nic nie pokazuje."
             ]
+
         elif procent <= 30:
             messages = [
                 "System wykrył niewielkie podejrzenia. 👀",
@@ -851,12 +854,14 @@ class Fun(commands.Cog):
                 "Radar właśnie się uruchomił. 🌈",
                 "Przebudza się. Sir nowy to będzie nowy Avangeys"
             ]
+
         elif procent <= 50:
             messages = [
                 "Interesujący obrót spraw. 🤨",
                 "System nie jest jeszcze pewien.",
                 "Wynik wymaga dalszej analizy. 🤔"
             ]
+
         elif procent <= 70:
             messages = [
                 "Tęczowy sygnał coraz silniejszy. 🌈",
@@ -864,22 +869,25 @@ class Fun(commands.Cog):
                 "Oho, robi się kolorowo.",
                 "Kolorowa impreza"
             ]
+
         elif procent <= 90:
             messages = [
                 "System zaczyna świecić na różowo. 💗",
                 "Tęczowy alarm został aktywowany!",
-                "J.A.R.V.I.S. wykrył potężną aurę. ✨"
-                "Może femboy?👀"
-                f"<@311531658618732544> 👀👀👀👀👀👀👀 "
+                "J.A.R.V.I.S. wykrył potężną aurę. ✨",
+                "Może femboy?👀",
+                f"<@311531658618732544> 👀👀👀👀👀👀👀"
             ]
+
         elif procent < 100:
             messages = [
                 "Kalkulator potrzebuje okularów przeciwsłonecznych. 😭",
                 "Radar prawie eksplodował!",
                 "Poziom tęczy przekracza normy systemowe. 🚨",
                 "Gratulacje misiu",
-                f"<@311531658618732544> kochamy cie"
+                "<@311531658618732544> kochamy cie"
             ]
+
         else:
             messages = [
                 "MAKSYMALNY POZIOM TĘCZY. 🌈👑",
@@ -894,7 +902,6 @@ class Fun(commands.Cog):
             f"**Wynik:** {procent}%\n\n"
             f"**Analiza:** {random.choice(messages)}"
         )
-
 
 
 # =====================================
