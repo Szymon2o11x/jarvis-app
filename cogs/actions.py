@@ -37,7 +37,7 @@ ACTIONS = {
     "Proposal": ("proposal", "💍", "oświadcza się"),
     "Blowkiss": ("blowkiss", "😘", "przesyła buziaka"),
 
-        # 💦 Seksualne
+    # 💦 Seksualne
     "Fuck": ("fuck", "💦", "ma stosunek seksualny z"),
     "69": ("69", "💦", "uprawia seks w pozycji 69 z"),
     "Blowjob": ("blowjob", "💦", "wykonuje seks oralny na"),
@@ -90,49 +90,6 @@ class Actions(commands.Cog):
 
     def __init__(self, bot):
         self.bot = bot
-
-    # ==========================================
-    # JARVIS - WYCAŁUJ MI JAJKA 💋
-    # ==========================================
-
-    @app_commands.command(
-        name="jarvis-wycałuj-mi-jajka",
-        description="J.A.R.V.I.S. wykonuje polecenie całowania."
-    )
-    @app_commands.describe(
-        osoba="Kogo J.A.R.V.I.S. ma pocałować?"
-    )
-    @app_commands.allowed_contexts(
-        guilds=True,
-        dms=True,
-        private_channels=True
-    )
-    @app_commands.allowed_installs(
-        guilds=True,
-        users=True
-    )
-    async def jarvis_caluj(
-        self,
-        interaction: discord.Interaction,
-        osoba: discord.User = None
-    ):
-        messages = [
-            "J.A.R.V.I.S. przesyła całusa! 💋",
-            "Oczywiście, Sir. *cmok* 😘",
-            "Protokół całowania został aktywowany. 💗",
-            "Sir, czy mam kontynuować? 😳",
-            "Mwah! 💋",
-            "Z przyjemnością, Sir. ❤️",
-            "Sir, ja nie mam ust.",
-            "Sir proszę nie tryskać mi do ust."
-        ]
-
-        target = osoba or interaction.user
-
-        await interaction.response.send_message(
-            f"🤖 {target.mention}\n{random.choice(messages)}",
-            allowed_mentions=discord.AllowedMentions(users=True)
-        )
 
     # ==========================================
     # AUTOUZUPEŁNIANIE
