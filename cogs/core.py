@@ -1,3 +1,4 @@
+
 import discord
 from discord.ext import commands
 from discord import app_commands
@@ -65,12 +66,57 @@ class Core(commands.Cog):
 
         embed = create_embed(
             "📚 Centrum pomocy J.A.R.V.I.S.",
-            "Lista wszystkich dostępnych komend:"
+            "Lista wszystkich dostępnych komend: *— Sir.*"
         )
 
+        categories = {}
+
+        # Pobieranie komend ze wszystkich załadowanych Cogów
         for cog_name, cog in self.bot.cogs.items():
 
             commands_list = cog.get_app_commands()
+
+            if not commands_list:
+                continue
+
+            category = cog_name
+
+            categories.setdefault(category, [])
+
+            for command in commands_list:
+                categories[category].append(command)
+
+        # Dodatkowe pobieranie komend z drzewa Discorda
+        # Zapobiega pominięciu komend zarejestrowanych poza Cogami
+        for command in self.bot.tree.get_commands():
+
+            if isinstance(command, app_commands.Group):
+                category = command.binding.__class__.__name__ if command.binding else "Inne"
+
+                categories.setdefault(category, [])
+
+                if command not in categories[category]:
+                    categories[category].append(command)
+
+            elif isinstance(command, app_commands.Command):
+
+                binding = getattr(command, "binding", None)
+
+                category = (
+                    binding.__class__.__name__
+                    if binding is not None
+                    else "Inne"
+                )
+
+                categories.setdefault(category, [])
+
+                if command not in categories[category]:
+                    categories[category].append(command)
+
+        # Porządkowanie kategorii
+        for category in sorted(categories):
+
+            commands_list = categories[category]
 
             if not commands_list:
                 continue
@@ -81,19 +127,42 @@ class Core(commands.Cog):
                 commands_list,
                 key=lambda cmd: cmd.name
             ):
+
                 description = command.description or "Brak opisu."
 
-                lines.append(
-                    f"**/{command.name}** — {description}"
-                )
+                if isinstance(command, app_commands.Group):
+                    lines.append(
+                        f"**/{command.name}** — {description}"
+                    )
 
+                    for subcommand in sorted(
+                        command.commands,
+                        key=lambda cmd: cmd.name
+                    ):
+                        sub_description = (
+                            subcommand.description or "Brak opisu."
+                        )
+
+                        lines.append(
+                            f"**/{command.name} {subcommand.name}** "
+                            f"— {sub_description}"
+                        )
+
+                else:
+                    lines.append(
+                        f"**/{command.name}** — {description}"
+                    )
+
+            # Dzielenie tekstu na pola Discorda
             chunks = []
             current_chunk = ""
 
             for line in lines:
 
-                if current_chunk and len(current_chunk) + len(line) + 1 > 1000:
-                    chunks.append(current_chunk)
+                if len(current_chunk) + len(line) + 1 > 1000:
+                    if current_chunk:
+                        chunks.append(current_chunk)
+
                     current_chunk = ""
 
                 current_chunk += line + "\n"
@@ -104,9 +173,9 @@ class Core(commands.Cog):
             for index, chunk in enumerate(chunks):
 
                 field_name = (
-                    cog_name
+                    category
                     if index == 0
-                    else f"{cog_name} (cd. {index + 1})"
+                    else f"{category} (cd. {index + 1})"
                 )
 
                 embed.add_field(
@@ -216,7 +285,7 @@ class Core(commands.Cog):
             "Mwah! 💋",
             "Z przyjemnością, Sir. ❤️",
             "Sir, ja nie mam ust.",
-            "Juz się robi kociaku."
+            "Już się robi kociaku."
         ]
 
         target = osoba or interaction.user
