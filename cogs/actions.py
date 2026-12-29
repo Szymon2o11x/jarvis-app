@@ -37,7 +37,7 @@ ACTIONS = {
     "Proposal": ("proposal", "💍", "oświadcza się"),
     "Blowkiss": ("blowkiss", "😘", "przesyła buziaka"),
 
-    # 💦 Seksualne
+        # 💦 Seksualne
     "Fuck": ("fuck", "💦", "ma stosunek seksualny z"),
     "69": ("69", "💦", "uprawia seks w pozycji 69 z"),
     "Blowjob": ("blowjob", "💦", "wykonuje seks oralny na"),
@@ -123,7 +123,8 @@ class Actions(commands.Cog):
             "Sir, czy mam kontynuować? 😳",
             "Mwah! 💋",
             "Z przyjemnością, Sir. ❤️",
-            "Sir, ja nie mam ust."
+            "Sir, ja nie mam ust.",
+            "Sir proszę nie tryskać mi do ust."
         ]
 
         target = osoba or interaction.user
@@ -161,7 +162,15 @@ class Actions(commands.Cog):
         name="action",
         description="Wykonaj interakcję z użytkownikami."
     )
-    @app_commands.guild_only()
+    @app_commands.allowed_contexts(
+        guilds=True,
+        dms=True,
+        private_channels=True
+    )
+    @app_commands.allowed_installs(
+        guilds=True,
+        users=True
+    )
     @app_commands.describe(
         do="Wybierz akcję.",
         user1="Pierwszy użytkownik.",
@@ -318,9 +327,17 @@ class Actions(commands.Cog):
 
                             if gif_url:
                                 embed.set_image(url=gif_url)
+                            else:
+                                embed.description += (
+                                    "\n\n📷 Nie udało się pobrać GIF-a."
+                                )
+                        else:
+                            embed.description += (
+                                "\n\n📷 API nie zwróciło GIF-a."
+                            )
                     else:
-                        print(
-                            f"[ACTIONS API ERROR] HTTP {response.status}"
+                        embed.description += (
+                            "\n\n📷 Serwer GIF-ów jest chwilowo niedostępny."
                         )
 
         except (
@@ -329,6 +346,9 @@ class Actions(commands.Cog):
             ValueError
         ) as error:
             print(f"[ACTIONS API ERROR] {error}")
+            embed.description += (
+                "\n\n📷 Nie udało się połączyć z serwerem GIF-ów."
+            )
 
         embed.set_footer(
             text="J.A.R.V.I.S. • System interakcji"
