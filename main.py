@@ -11,7 +11,9 @@ from dotenv import load_dotenv
 import config
 import database
 
+
 OWNER_ID = 964552443910303815
+
 
 # ==========================================
 # LOGOWANIE
@@ -25,61 +27,58 @@ logging.basicConfig(
 
 discord.utils.setup_logging(level=logging.INFO)
 
+
+# ==========================================
+# KONFIGURACJA
+# ==========================================
+
 load_dotenv()
+
 TOKEN = os.getenv("DISCORD_TOKEN")
-
-print("[JARVIS] Uruchamianie...", flush=True)
-
-# ==========================================
-# INTENCJE
-# ==========================================
 
 intents = discord.Intents.none()
 intents.guilds = True
 intents.members = True
 intents.message_content = True
 
-# ==========================================
-# USTAWIENIA APLIKACJI
-# ==========================================
-
-DEFAULT_INSTALLS = app_commands.AppInstallationType(
-    guild=True,
-    user=True
-)
-
-DEFAULT_CONTEXTS = app_commands.AppCommandContext(
-    guild=True,
-    dm_channel=True,
-    private_channel=True
-)
 
 # ==========================================
-# GŁÓWNA KLASA BOTA
+# J.A.R.V.I.S. BOT
 # ==========================================
 
 class JarvisBot(commands.Bot):
 
     def __init__(self):
+
         super().__init__(
             command_prefix=config.PREFIX,
             intents=intents,
-            allowed_installs=DEFAULT_INSTALLS,
-            allowed_contexts=DEFAULT_CONTEXTS,
+
+            allowed_installs=app_commands.AppInstallationType(
+                guild=True,
+                user=True
+            ),
+
+            allowed_contexts=app_commands.AppCommandContext(
+                guild=True,
+                dm_channel=True,
+                private_channel=True
+            ),
+
             help_command=None
         )
 
-    # ======================================
-    # ŁADOWANIE MODUŁÓW
-    # ======================================
+    # ==========================================
+    # ŁADOWANIE ROZSZERZEŃ
+    # ==========================================
 
     async def setup_hook(self):
 
         database.create_tables()
 
-        print("=" * 45)
+        print("\n" + "=" * 50)
         print("ŁADOWANIE J.A.R.V.I.S.")
-        print("=" * 45)
+        print("=" * 50)
 
         extensions = [
             "cogs.core",
@@ -94,106 +93,140 @@ class JarvisBot(commands.Bot):
         failed_extensions = []
 
         for extension in extensions:
+
             try:
                 await self.load_extension(extension)
+
                 print(
                     f"[OK] Załadowano: {extension}",
                     flush=True
                 )
 
             except Exception:
+
                 failed_extensions.append(extension)
+
                 logging.exception(
                     "Nie udało się załadować %s",
                     extension
                 )
 
-        # ======================================
-        # DIAGNOSTYKA KOMEND
-        # ======================================
+        # ==========================================
+        # DIAGNOSTYKA COGÓW
+        # ==========================================
 
-        print("\n[JARVIS] ZAREJESTROWANE KOMENDY:")
+        print("\n" + "=" * 50)
+        print("DIAGNOSTYKA ZAŁADOWANYCH COGÓW")
+        print("=" * 50)
 
-        for command in self.tree.get_commands():
+        for cog_name, cog in self.cogs.items():
+
+            commands_list = cog.get_app_commands()
+
+            print(
+                f"\n[COG] {cog_name} | "
+                f"Komendy: {len(commands_list)}"
+            )
+
+            for command in commands_list:
+                print(f"    /{command.name}")
+
+        # ==========================================
+        # DIAGNOSTYKA DRZEWA KOMEND
+        # ==========================================
+
+        print("\n" + "=" * 50)
+        print("KOMENDY ZAREJESTROWANE W DRZEWIE")
+        print("=" * 50)
+
+        tree_commands = self.tree.get_commands()
+
+        print(
+            f"\nŁączna liczba komend: "
+            f"{len(tree_commands)}"
+        )
+
+        for command in tree_commands:
+
             print(f"\n/{command.name}")
 
-            if isinstance(command, app_commands.Command):
-                print(
-                    f"  Konteksty: {command.allowed_contexts}"
-                )
-                print(
-                    f"  Instalacje: {command.allowed_installs}"
-                )
+            if isinstance(command, app_commands.Group):
 
-                for parameter in command.parameters:
-                    print(
-                        f"  Argument: {parameter.name} | "
-                        f"Wymagany: {parameter.required}"
-                    )
+                for subcommand in command.commands:
+                    print(f"    /{command.name} {subcommand.name}")
 
-        # ======================================
-        # SYNCHRONIZACJA KOMEND
-        # ======================================
+        # ==========================================
+        # SYNCHRONIZACJA
+        # ==========================================
 
-        print("\n[JARVIS] Synchronizowanie komend...")
+        print("\n" + "=" * 50)
+        print("SYNCHRONIZOWANIE KOMEND")
+        print("=" * 50)
 
         try:
+
             synced = await self.tree.sync()
 
             print(
-                f"[OK] Zsynchronizowano {len(synced)} komend.",
-                flush=True
+                f"\n[OK] Zsynchronizowano "
+                f"{len(synced)} komend."
             )
 
             for command in synced:
                 print(f"[SYNC] /{command.name}")
 
-        except discord.HTTPException:
+        except Exception:
+
             logging.exception(
-                "Discord odrzucił synchronizację komend."
+                "Błąd synchronizacji komend"
             )
 
-        except Exception:
-            logging.exception(
-                "Nieoczekiwany błąd synchronizacji."
-            )
+        # ==========================================
+        # BŁĘDY ŁADOWANIA
+        # ==========================================
 
         if failed_extensions:
-            print(
-                "[UWAGA] Nie załadowano: "
-                + ", ".join(failed_extensions),
-                flush=True
-            )
 
-        print("\n[JARVIS] Konfiguracja zakończona.")
+            print("\n[UWAGA] Nie załadowano rozszerzeń:")
 
-    # ======================================
-    # GOTOWOŚĆ
-    # ======================================
+            for extension in failed_extensions:
+                print(f"    [ERROR] {extension}")
+
+        else:
+
+            print("\n[OK] Wszystkie rozszerzenia załadowane.")
+
+        print("\n" + "=" * 50)
+        print("KONIEC INICJALIZACJI")
+        print("=" * 50)
+
+    # ==========================================
+    # GOTOWOŚĆ BOTA
+    # ==========================================
 
     async def on_ready(self):
 
-        print("=" * 45)
+        print("\n" + "=" * 50)
         print(f"[JARVIS] Zalogowano jako: {self.user}")
         print(f"[JARVIS] ID: {self.user.id}")
         print(f"[JARVIS] Właściciel ID: {OWNER_ID}")
         print("[JARVIS] Bot jest gotowy.")
-        print("=" * 45, flush=True)
-
-
-# ==========================================
-# SPRAWDZENIE TOKENU
-# ==========================================
-
-if not TOKEN:
-    raise RuntimeError(
-        "Nie znaleziono DISCORD_TOKEN!"
-    )
+        print("=" * 50)
 
 
 # ==========================================
 # START
 # ==========================================
 
+if not TOKEN:
+
+    raise RuntimeError(
+        "Nie znaleziono DISCORD_TOKEN w zmiennych środowiskowych!"
+    )
+
+
+print("[JARVIS] Uruchamianie...", flush=True)
+
 bot = JarvisBot()
+
 bot.run(TOKEN)
