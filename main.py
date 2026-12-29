@@ -49,7 +49,6 @@ intents.message_content = True
 class JarvisBot(commands.Bot):
 
     def __init__(self):
-
         super().__init__(
             command_prefix=config.PREFIX,
             intents=intents,
@@ -78,7 +77,7 @@ class JarvisBot(commands.Bot):
 
         print("\n" + "=" * 50)
         print("ŁADOWANIE J.A.R.V.I.S.")
-        print("=" * 50)
+        print("=" * 50, flush=True)
 
         extensions = [
             "cogs.core",
@@ -92,27 +91,41 @@ class JarvisBot(commands.Bot):
 
         failed_extensions = []
 
-        for extension in extensions:
+        # ŁADOWANIE COGÓW
 
+        for extension in extensions:
             try:
                 await self.load_extension(extension)
 
-                print(
-                    f"[OK] Załadowano: {extension}",
-                    flush=True
-                )
+                cog_name = extension.split(".")[-1].capitalize()
+                cog = self.get_cog(cog_name)
+
+                if cog:
+                    commands_list = cog.get_app_commands()
+
+                    print(
+                        f"[OK] {extension} | "
+                        f"Cog: {cog_name} | "
+                        f"Komendy: {len(commands_list)}",
+                        flush=True
+                    )
+                else:
+                    print(
+                        f"[UWAGA] {extension} załadowany, "
+                        f"ale Cog nie został znaleziony!",
+                        flush=True
+                    )
 
             except Exception:
-
                 failed_extensions.append(extension)
 
                 logging.exception(
-                    "Nie udało się załadować %s",
+                    "[BŁĄD ŁADOWANIA] %s",
                     extension
                 )
 
         # ==========================================
-        # DIAGNOSTYKA COGÓW
+        # DIAGNOSTYKA ZAŁADOWANYCH COGÓW
         # ==========================================
 
         print("\n" + "=" * 50)
@@ -125,11 +138,12 @@ class JarvisBot(commands.Bot):
 
             print(
                 f"\n[COG] {cog_name} | "
-                f"Komendy: {len(commands_list)}"
+                f"Komendy: {len(commands_list)}",
+                flush=True
             )
 
             for command in commands_list:
-                print(f"    /{command.name}")
+                print(f"    /{command.name}", flush=True)
 
         # ==========================================
         # DIAGNOSTYKA DRZEWA KOMEND
@@ -142,18 +156,21 @@ class JarvisBot(commands.Bot):
         tree_commands = self.tree.get_commands()
 
         print(
-            f"\nŁączna liczba komend: "
-            f"{len(tree_commands)}"
+            f"\nŁączna liczba komend: {len(tree_commands)}",
+            flush=True
         )
 
         for command in tree_commands:
 
-            print(f"\n/{command.name}")
+            print(f"\n/{command.name}", flush=True)
 
             if isinstance(command, app_commands.Group):
 
                 for subcommand in command.commands:
-                    print(f"    /{command.name} {subcommand.name}")
+                    print(
+                        f"    /{command.name} {subcommand.name}",
+                        flush=True
+                    )
 
         # ==========================================
         # SYNCHRONIZACJA
@@ -164,25 +181,21 @@ class JarvisBot(commands.Bot):
         print("=" * 50)
 
         try:
-
             synced = await self.tree.sync()
 
             print(
-                f"\n[OK] Zsynchronizowano "
-                f"{len(synced)} komend."
+                f"\n[OK] Zsynchronizowano {len(synced)} komend.",
+                flush=True
             )
 
             for command in synced:
-                print(f"[SYNC] /{command.name}")
+                print(f"[SYNC] /{command.name}", flush=True)
 
         except Exception:
-
-            logging.exception(
-                "Błąd synchronizacji komend"
-            )
+            logging.exception("Błąd synchronizacji komend")
 
         # ==========================================
-        # BŁĘDY ŁADOWANIA
+        # PODSUMOWANIE BŁĘDÓW
         # ==========================================
 
         if failed_extensions:
@@ -190,15 +203,14 @@ class JarvisBot(commands.Bot):
             print("\n[UWAGA] Nie załadowano rozszerzeń:")
 
             for extension in failed_extensions:
-                print(f"    [ERROR] {extension}")
+                print(f"    [ERROR] {extension}", flush=True)
 
         else:
-
             print("\n[OK] Wszystkie rozszerzenia załadowane.")
 
         print("\n" + "=" * 50)
         print("KONIEC INICJALIZACJI")
-        print("=" * 50)
+        print("=" * 50, flush=True)
 
     # ==========================================
     # GOTOWOŚĆ BOTA
@@ -211,7 +223,7 @@ class JarvisBot(commands.Bot):
         print(f"[JARVIS] ID: {self.user.id}")
         print(f"[JARVIS] Właściciel ID: {OWNER_ID}")
         print("[JARVIS] Bot jest gotowy.")
-        print("=" * 50)
+        print("=" * 50, flush=True)
 
 
 # ==========================================
@@ -219,7 +231,6 @@ class JarvisBot(commands.Bot):
 # ==========================================
 
 if not TOKEN:
-
     raise RuntimeError(
         "Nie znaleziono DISCORD_TOKEN w zmiennych środowiskowych!"
     )
