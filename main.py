@@ -1,3 +1,4 @@
+
 import logging
 import os
 import sys
@@ -34,10 +35,24 @@ print("[JARVIS] Uruchamianie...", flush=True)
 # ==========================================
 
 intents = discord.Intents.none()
-
 intents.guilds = True
 intents.members = True
 intents.message_content = True
+
+# ==========================================
+# USTAWIENIA APLIKACJI
+# ==========================================
+
+DEFAULT_INSTALLS = app_commands.AppInstallationType(
+    guild=True,
+    user=True
+)
+
+DEFAULT_CONTEXTS = app_commands.AppCommandContext(
+    guild=True,
+    dm_channel=True,
+    private_channel=True
+)
 
 # ==========================================
 # GŁÓWNA KLASA BOTA
@@ -46,22 +61,11 @@ intents.message_content = True
 class JarvisBot(commands.Bot):
 
     def __init__(self):
-
         super().__init__(
             command_prefix=config.PREFIX,
             intents=intents,
-
-            allowed_installs=app_commands.AppInstallationType(
-                guild=True,
-                user=True
-            ),
-
-            allowed_contexts=app_commands.AppCommandContext(
-                guild=True,
-                dm_channel=True,
-                private_channel=True
-            ),
-
+            allowed_installs=DEFAULT_INSTALLS,
+            allowed_contexts=DEFAULT_CONTEXTS,
             help_command=None
         )
 
@@ -90,10 +94,12 @@ class JarvisBot(commands.Bot):
         failed_extensions = []
 
         for extension in extensions:
-
             try:
                 await self.load_extension(extension)
-                print(f"[OK] Załadowano: {extension}", flush=True)
+                print(
+                    f"[OK] Załadowano: {extension}",
+                    flush=True
+                )
 
             except Exception:
                 failed_extensions.append(extension)
@@ -109,41 +115,57 @@ class JarvisBot(commands.Bot):
         print("\n[JARVIS] ZAREJESTROWANE KOMENDY:")
 
         for command in self.tree.get_commands():
-
             print(f"\n/{command.name}")
 
             if isinstance(command, app_commands.Command):
+                print(
+                    f"  Konteksty: {command.allowed_contexts}"
+                )
+                print(
+                    f"  Instalacje: {command.allowed_installs}"
+                )
 
                 for parameter in command.parameters:
-
                     print(
-                        f" Argument: {parameter.name} | "
+                        f"  Argument: {parameter.name} | "
                         f"Wymagany: {parameter.required}"
                     )
 
         # ======================================
-        # SYNCHRONIZACJA DISCORD
+        # SYNCHRONIZACJA KOMEND
         # ======================================
 
         print("\n[JARVIS] Synchronizowanie komend...")
 
         try:
-
             synced = await self.tree.sync()
 
-            print(f"[OK] Zsynchronizowano {len(synced)} komend.")
+            print(
+                f"[OK] Zsynchronizowano {len(synced)} komend.",
+                flush=True
+            )
 
             for command in synced:
                 print(f"[SYNC] /{command.name}")
 
+        except discord.HTTPException:
+            logging.exception(
+                "Discord odrzucił synchronizację komend."
+            )
+
         except Exception:
-            logging.exception("Błąd synchronizacji komend")
+            logging.exception(
+                "Nieoczekiwany błąd synchronizacji."
+            )
 
         if failed_extensions:
             print(
                 "[UWAGA] Nie załadowano: "
-                + ", ".join(failed_extensions)
+                + ", ".join(failed_extensions),
+                flush=True
             )
+
+        print("\n[JARVIS] Konfiguracja zakończona.")
 
     # ======================================
     # GOTOWOŚĆ
@@ -156,7 +178,7 @@ class JarvisBot(commands.Bot):
         print(f"[JARVIS] ID: {self.user.id}")
         print(f"[JARVIS] Właściciel ID: {OWNER_ID}")
         print("[JARVIS] Bot jest gotowy.")
-        print("=" * 45)
+        print("=" * 45, flush=True)
 
 
 # ==========================================
