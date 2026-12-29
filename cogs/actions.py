@@ -1,5 +1,7 @@
+
 import discord
 import aiohttp
+import random
 
 from discord.ext import commands
 from discord import app_commands
@@ -36,13 +38,6 @@ ACTIONS = {
     "Blowkiss": ("blowkiss", "😘", "przesyła buziaka"),
 
     # 💦 Seksualne
-    "Cuddle": ("cuddle", "🫂", "przytula się z"),
-    "Handhold": ("handhold", "🤝", "trzyma za rękę"),
-    "Nuzzle": ("nuzzle", "🐱", "ociera się o"),
-    "Boop": ("boop", "👉", "dotyka noska"),
-    "Carry": ("carry", "💪", "nosi na rękach"),
-    "Lean": ("lean", "🫂", "opiera się o"),
-    "Shoulder": ("shoulder", "🫂", "opiera głowę na ramieniu"),
     "Fuck": ("fuck", "💦", "ma stosunek seksualny z"),
     "69": ("69", "💦", "uprawia seks w pozycji 69 z"),
     "Blowjob": ("blowjob", "💦", "wykonuje seks oralny na"),
@@ -95,6 +90,48 @@ class Actions(commands.Cog):
 
     def __init__(self, bot):
         self.bot = bot
+
+    # ==========================================
+    # JARVIS - WYCAŁUJ MI JAJKA 💋
+    # ==========================================
+
+    @app_commands.command(
+        name="jarvis-wycałuj-mi-jajka",
+        description="J.A.R.V.I.S. wykonuje polecenie całowania."
+    )
+    @app_commands.describe(
+        osoba="Kogo J.A.R.V.I.S. ma pocałować?"
+    )
+    @app_commands.allowed_contexts(
+        guilds=True,
+        dms=True,
+        private_channels=True
+    )
+    @app_commands.allowed_installs(
+        guilds=True,
+        users=True
+    )
+    async def jarvis_caluj(
+        self,
+        interaction: discord.Interaction,
+        osoba: discord.User = None
+    ):
+        messages = [
+            "J.A.R.V.I.S. przesyła całusa! 💋",
+            "Oczywiście, Sir. *cmok* 😘",
+            "Protokół całowania został aktywowany. 💗",
+            "Sir, czy mam kontynuować? 😳",
+            "Mwah! 💋",
+            "Z przyjemnością, Sir. ❤️",
+            "Sir, ja nie mam ust."
+        ]
+
+        target = osoba or interaction.user
+
+        await interaction.response.send_message(
+            f"🤖 {target.mention}\n{random.choice(messages)}",
+            allowed_mentions=discord.AllowedMentions(users=True)
+        )
 
     # ==========================================
     # AUTOUZUPEŁNIANIE
@@ -163,7 +200,6 @@ class Actions(commands.Cog):
             )
             return
 
-        # Pobieranie wybranych użytkowników
         targets = [
             user for user in [user1, user2, user3, user4, user5]
             if user is not None
@@ -282,6 +318,10 @@ class Actions(commands.Cog):
 
                             if gif_url:
                                 embed.set_image(url=gif_url)
+                    else:
+                        print(
+                            f"[ACTIONS API ERROR] HTTP {response.status}"
+                        )
 
         except (
             aiohttp.ClientError,
